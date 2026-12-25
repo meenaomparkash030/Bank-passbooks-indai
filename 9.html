@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passbook — Indian Bank (v9 Uploads Fixed)</title>
+<style>
+  :root{
+    --ink:#141210;--paper:#f5f0e4;--rule:#d6ccb2;
+    --accent:#0b4d8c;--accent2:#08386a;--accent-lt:#e9efe6;
+    --muted:#6b6459;--panel:#ffffff;--bg:#d8d2c4;
+    --ok:#1d5c2e;--bad:#9b1c1c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;
+    background:radial-gradient(ellipse at top, #cfc8b8 0%, #b8b1a0 40%, #a59e8c 100%);
+    font-family:"Noto Sans Devanagari","Segoe UI",Arial,sans-serif;
+    color:var(--ink);font-size:14px;min-height:100vh;}
+  .app{max-width:1320px;margin:0 auto;padding:16px;}
+
+  .controls-wrap{position:sticky;top:0;z-index:60;background:var(--panel);
+    border:1px solid #b8b3a7;border-radius:10px;
+    box-shadow:0 6px 20px rgba(0,0,0,.16);margin-bottom:16px;overflow:hidden;}
+  .controls-head{display:flex;justify-content:space-between;align-items:center;
+    padding:10px 14px;background:linear-gradient(90deg,#2c2a25,#3e3a33 45%,#2c2a25);
+    color:#e8dfc8;font-weight:700;font-size:13px;letter-spacing:.5px;cursor:pointer;user-select:none;}
+  .controls-head .chev{transition:transform .2s;display:inline-block;}
+  .controls-wrap.collapsed .controls-head .chev{transform:rotate(-90deg);}
+  .controls-wrap.collapsed .controls-body{display:none;}
+  .controls-body{padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;
+    max-height:64vh;overflow-y:auto;}
+  .controls-body label{font-size:10.5px;color:#4a4640;display:block;margin-bottom:3px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.4px;}
+  .controls-body input,.controls-body select,.controls-body textarea{
+    width:100%;padding:7px 8px;border:1px solid #b8b8b8;border-radius:4px;
+    font-size:13px;background:#fff;color:#111;font-family:inherit;}
+  .controls-body textarea{resize:vertical;min-height:70px;font-family:"Courier New",monospace;font-size:11.5px;}
+  .controls-body button{padding:8px 12px;border:0;border-radius:4px;background:#3e3a33;color:#f5f0e4;
+    font-size:12px;font-weight:700;cursor:pointer;height:34px;transition:filter .15s;letter-spacing:.3px;}
+  .controls-body button:hover{filter:brightness(1.2);}
+  .controls-body button.alt{background:#5c564a;}
+  .controls-body button.danger{background:#8b1a1a;}
+  .controls-body button.ok{background:#1d5c2e;}
+  .controls-body button:disabled{opacity:.45;cursor:not-allowed;}
+  .full{grid-column:1 / -1;}
+
+  /* ---- Upload box (photo/stamp/sig) ---- */
+  .upload-box{
+    border:1px dashed #a89e88;border-radius:5px;
+    padding:8px;background:#faf7ee;
+    display:flex;gap:10px;align-items:center;
+  }
+  .upload-preview{
+    width:70px;height:84px;flex:0 0 70px;
+    border:1px solid #a89e88;border-radius:3px;
+    background:#f8f4ea center/cover no-repeat;
+    display:flex;align-items:center;justify-content:center;
+    color:#a89e88;font-size:10px;text-align:center;padding:4px;overflow:hidden;
+    box-shadow:inset 0 0 8px rgba(0,0,0,.08);
+  }
+  .upload-preview img{width:100%;height:100%;object-fit:cover;border-radius:2px;display:block;}
+  .upload-actions{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+  .upload-actions input[type="file"]{
+    font-size:12px;padding:6px;border:1px solid #b8b8b8;border-radius:3px;
+    background:#fff;width:100%;
+  }
+  .upload-actions button{
+    padding:6px 10px;border:0;border-radius:3px;background:#8b1a1a;color:#fff;
+    font-size:11px;font-weight:700;cursor:pointer;align-self:flex-start;height:26px;
+  }
+  .upload-actions button:hover{filter:brightness(1.15);}
+  .upload-status{font-size:11px;color:#5c564a;min-height:14px;}
+
+  /* ---- Photoreal paper passbook ---- */
+  .passbook{background:var(--paper);border:1px solid #b0a88f;
+    box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -1px 0 rgba(0,0,0,.04) inset,
+      0 20px 40px -10px rgba(30,25,15,.35),0 30px 60px -20px rgba(30,25,15,.25),
+      0 6px 10px rgba(30,25,15,.14);
+    padding:0;position:relative;overflow:hidden;border-radius:2px;transform:rotate(-0.15deg);}
+  .passbook::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.30 0 0 0 0 0.22 0 0 0 0.15 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+    mix-blend-mode:multiply;opacity:.65;}
+  .passbook::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+    background:repeating-linear-gradient(transparent 0 3px, rgba(120,100,70,.015) 3px 4px),
+      radial-gradient(ellipse at 30% 20%, rgba(255,250,235,.55), transparent 55%),
+      radial-gradient(ellipse at 75% 85%, rgba(180,165,130,.25), transparent 60%),
+      linear-gradient(180deg, rgba(255,255,255,.3), rgba(0,0,0,.04));}
+  .passbook .spine{position:absolute;left:0;top:0;bottom:0;width:22px;z-index:6;pointer-events:none;
+    background:linear-gradient(90deg,
+      rgba(80,70,45,.32) 0px,rgba(120,105,70,.18) 4px,rgba(255,250,240,.4) 9px,
+      rgba(180,160,120,.1) 13px,rgba(80,70,45,.12) 18px,rgba(0,0,0,.05) 22px);
+    box-shadow:inset -4px 0 8px rgba(90,75,50,.12);}
+  .passbook .edge{position:absolute;right:0;top:0;bottom:0;width:14px;z-index:6;pointer-events:none;
+    background:linear-gradient(90deg, rgba(0,0,0,0), rgba(90,75,45,.10) 60%, rgba(60,45,25,.18) 100%);}
+  .page{padding:26px 32px 30px 40px;position:relative;page-break-after:always;z-index:2;}
+  .page:last-child{page-break-after:auto;}
+  .page-inner{position:relative;z-index:3;}
+
+  .bank-header{display:flex;align-items:center;gap:16px;border-bottom:2px double var(--accent);
+    padding-bottom:12px;margin-bottom:12px;position:relative;}
+  .bank-header::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:var(--accent);opacity:.4;}
+  .bank-logo{width:80px;height:80px;flex:0 0 80px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #1c5f9e 0%, #0a3d70 65%, #052848 100%);
+    display:flex;align-items:center;justify-content:center;color:#f7edd4;font-weight:800;font-size:12px;
+    letter-spacing:.3px;font-family:"Segoe UI",Arial,sans-serif;text-align:center;line-height:1.05;
+    padding:6px;overflow:hidden;border:2px solid #062a48;
+    box-shadow:inset 0 -2px 4px rgba(0,0,0,.35),inset 0 2px 4px rgba(255,255,255,.12),0 2px 4px rgba(0,0,0,.25);
+    text-shadow:0 1px 1px rgba(0,0,0,.4);}
+  .bank-title{flex:1;min-width:0;}
+  .bank-title .name-hi{font-size:13.5px;color:#3a332a;margin:0 0 2px;font-weight:600;letter-spacing:.2px;}
+  .bank-title .name-en{font-size:22px;font-weight:800;color:var(--accent);margin:0;letter-spacing:.4px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgba(255,255,255,.6);
+    font-family:"Georgia","Times New Roman",serif;}
+  .bank-title .tag{font-size:10.5px;color:var(--muted);margin-top:3px;letter-spacing:.7px;text-transform:uppercase;}
+  .hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+  .ifsc-box{font-family:"Courier New",monospace;font-size:11.5px;color:#2a241c;text-align:right;line-height:1.55;}
+  .ifsc-box b{font-size:12.5px;color:var(--accent);letter-spacing:.5px;}
+  .qr-box{width:70px;height:70px;border:1px solid #8a8068;background:#fefef8;
+    padding:3px;border-radius:2px;box-shadow:inset 0 0 4px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.1);}
+
+  .top-row{display:flex;gap:20px;margin-bottom:12px;}
+  .photo-box{flex:0 0 108px;width:108px;height:130px;border:2px solid #6f6653;
+    background:#efe9d5 center/cover no-repeat;display:flex;align-items:center;justify-content:center;
+    color:#9a8d70;font-size:10.5px;text-align:center;padding:6px;border-radius:2px;overflow:hidden;
+    box-shadow:inset 0 0 8px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.12);position:relative;}
+  .photo-box::before{content:"";position:absolute;inset:0;
+    background:linear-gradient(135deg, rgba(255,255,255,.15), transparent 40%, rgba(0,0,0,.05));
+    pointer-events:none;z-index:2;}
+  .photo-box img{width:100%;height:100%;object-fit:cover;display:block;
+    filter:contrast(1.03) saturate(.96);position:relative;z-index:1;}
+  .top-meta{flex:1;min-width:0;}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:5px 22px;font-size:12px;}
+  .meta .row{display:flex;gap:6px;min-width:0;}
+  .meta .k{color:#6b6357;min-width:118px;font-weight:600;font-size:11px;letter-spacing:.2px;}
+  .meta .v{color:#1a150e;font-weight:500;border-bottom:1px dotted #a89a7c;flex:1;padding:0 3px;
+    font-size:12px;word-break:break-word;}
+
+  .ledger-wrap{position:relative;}
+  table.ledger{width:100%;border-collapse:collapse;font-size:11.5px;background:transparent;
+    font-family:"Georgia","Times New Roman",serif;color:#1a150e;}
+  table.ledger thead th{background:linear-gradient(180deg, #0e4f8f 0%, #093d70 100%);
+    color:#f5edd8;padding:7px 5px;font-weight:700;text-align:left;font-size:10.5px;
+    text-transform:uppercase;letter-spacing:.5px;border:1px solid #062a48;
+    text-shadow:0 1px 1px rgba(0,0,0,.35);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -2px 3px rgba(0,0,0,.2);}
+  table.ledger thead th.num{text-align:right;}
+  table.ledger tbody td{padding:5px 5px;border-bottom:1px solid var(--rule);vertical-align:top;background-color:transparent;}
+  table.ledger tbody tr:nth-child(even){background:rgba(155,140,110,.06);}
+  table.ledger tbody tr:hover{background:rgba(155,140,110,.13);}
+  table.ledger tbody td.num{text-align:right;font-family:"Courier New",monospace;white-space:nowrap;letter-spacing:-.1px;}
+  table.ledger tbody td.dr{color:var(--bad);}
+  table.ledger tbody td.cr{color:var(--ok);}
+  table.ledger tbody td.bal{font-weight:700;color:#0d3f22;}
+  table.ledger tbody td.sn{text-align:center;color:#7a6f5b;font-size:10.5px;font-style:italic;}
+  table.ledger tfoot td{padding:9px 5px;font-weight:700;font-size:12.5px;border-top:2px solid var(--accent);
+    background:rgba(155,140,110,.14);color:#1a150e;}
+  table.ledger tfoot td.num{text-align:right;font-family:"Courier New",monospace;font-size:13px;}
+
+  .totals-row{display:flex;gap:10px;margin-top:10px;font-size:10.5px;color:#3a332a;flex-wrap:wrap;}
+  .totals-row .pill{background:rgba(240,232,214,.7);border:1px solid #b0a88f;
+    padding:3px 10px;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6);}
+  .totals-row .pill b{color:var(--accent);}
+
+  .bottom-strip{display:flex;justify-content:space-between;align-items:flex-end;
+    margin-top:24px;font-size:10.5px;color:var(--muted);gap:16px;flex-wrap:wrap;}
+  .stamp-box{flex:0 0 155px;height:84px;border:2px dashed #8a8068;border-radius:3px;
+    display:flex;align-items:center;justify-content:center;font-size:10px;color:#8a8068;
+    text-align:center;padding:4px;font-style:italic;overflow:hidden;position:relative;}
+  .stamp-box.has{border-color:var(--accent);color:var(--accent);font-weight:700;font-style:normal;
+    letter-spacing:.5px;
+    background:radial-gradient(circle at 30% 30%, rgba(11,77,140,.06), transparent 70%);}
+  .stamp-box img{max-width:100%;max-height:100%;object-fit:contain;display:block;filter:saturate(.85);}
+  .sig{flex:0 0 215px;border-top:1px solid #8a8068;padding-top:4px;text-align:center;min-height:68px;
+    display:flex;flex-direction:column;justify-content:flex-end;align-items:center;}
+  .sig-name{font-size:10px;color:#6b6357;margin-top:4px;font-style:italic;}
+  .sig-img{max-height:42px;max-width:195px;display:block;margin-bottom:2px;filter:contrast(1.05);}
+
+  .watermark{position:absolute;right:30px;top:44%;transform:rotate(-22deg);
+    font-size:80px;font-weight:900;color:rgba(20,40,70,.055);
+    pointer-events:none;letter-spacing:6px;
+    font-family:"Georgia","Times New Roman",serif;white-space:nowrap;z-index:1;}
+  .footer-note{margin-top:14px;border-top:1px solid #b0a88f;padding-top:8px;
+    font-size:10px;color:#7a6f5b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+    font-family:"Courier New",monospace;}
+  .page-no{font-size:10px;color:#8a8068;text-align:center;margin-top:8px;font-style:italic;}
+
+  td[contenteditable]{outline:none;}
+  td[contenteditable]:focus{background:#fff6c2;box-shadow:inset 0 0 0 1px #a0860f;}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    background:#2c2a25;color:#f5edd8;padding:10px 18px;border-radius:5px;
+    font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;
+    z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.35);letter-spacing:.3px;}
+  .toast.show{opacity:1;}
+
+  @media print{
+    body{background:#fff;font-size:11px;}
+    .controls-wrap{display:none !important;}
+    .app{padding:0;max-width:none;}
+    .passbook{box-shadow:none;border:1px solid #999;border-radius:0;transform:none;}
+    .passbook::before,.passbook::after{display:none;}
+    .passbook .spine,.passbook .edge{display:none;}
+    .page{page-break-after:always;padding:20px 22px;}
+    .page:last-child{page-break-after:auto;}
+    td[contenteditable]{pointer-events:none;}
+    .qr-box,.bank-logo,table.ledger thead th,.stamp-box.has,.sig-img{
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="controls-wrap" id="controlsWrap">
+    <div class="controls-head" id="controlsHead">
+      <span>⚙ Controls — live · autosaved · undo enabled</span>
+      <span class="chev">▼</span>
+    </div>
+    <div class="controls-body">
+      <div>
+        <label>बैंक / Bank</label>
+        <select id="bankSel"></select>
+      </div>
+      <div>
+        <label>खाताधारक / Holder Name</label>
+        <input id="holderIn" value="RAHUL SHARMA" />
+      </div>
+      <div>
+        <label>खाता संख्या / Account No.</label>
+        <input id="accIn" value="123456789012" />
+      </div>
+      <div>
+        <label>IFSC</label>
+        <input id="ifscIn" value="SBIN0001234" />
+      </div>
+      <div>
+        <label>MICR Code</label>
+        <input id="micrIn" value="110002001" />
+      </div>
+      <div>
+        <label>शाखा नाम / Branch Name</label>
+        <input id="branchIn" value="CONNAUGHT PLACE, NEW DELHI" />
+      </div>
+      <div>
+        <label>शाखा कोड / Branch Code</label>
+        <input id="branchCodeIn" value="1234" />
+      </div>
+      <div>
+        <label>खाता प्रकार / Account Type</label>
+        <select id="accTypeIn">
+          <option value="SAVING">Saving</option>
+          <option value="CURRENT">Current</option>
+        </select>
+      </div>
+      <div class="full">
+        <label>पता / Address</label>
+        <input id="addrIn" value="B-42, SECTOR 15, NOIDA, UTTAR PRADESH - 201301" />
+      </div>
+      <div>
+        <label>मोबाइल / Mobile No.</label>
+        <input id="mobileIn" value="9876543210" />
+      </div>
+      <div>
+        <label>नॉमिनी / Nominee Name</label>
+        <input id="nomineeIn" value="SUNITA SHARMA" />
+      </div>
+      <div>
+        <label>शुरुआती बैलेंस / Opening Balance</label>
+        <input id="openBalIn" value="25000.00" />
+      </div>
+      <div>
+        <label>अवधि / Period</label>
+        <input id="periodIn" value="01/04/2024 – 30/04/2024" />
+      </div>
+      <div>
+        <label>CIF / Customer ID</label>
+        <input id="cifIn" value="CIF-884512903" />
+      </div>
+      <div>
+        <label>पंक्तियाँ/पेज / Rows per page</label>
+        <input id="perPageIn" type="number" value="20" min="5" max="60" />
+      </div>
+      <div>
+        <label>जारी दिनांक / Issued Date</label>
+        <input id="issuedIn" type="date" />
+      </div>
+
+      <div class="full">
+        <label>खाताधारक फोटो / Holder Photo</label>
+        <div class="upload-box">
+          <div class="upload-preview" id="photoPreview">no photo</div>
+          <div class="upload-actions">
+            <input type="file" id="photoFile" accept="image/*" />
+            <div class="upload-status" id="photoStatus"></div>
+            <button id="clearPhoto" type="button">Clear photo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="full">
+        <label>बैंक स्टाम्प / Bank Stamp (optional)</label>
+        <div class="upload-box">
+          <div class="upload-preview" id="stampPreview">no stamp</div>
+          <div class="upload-actions">
+            <input type="file" id="stampFile" accept="image/*" />
+            <div class="upload-status" id="stampStatus"></div>
+            <button id="clearStamp" type="button">Clear stamp</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="full">
+        <label>मैनेजर हस्ताक्षर / Manager Signature (optional)</label>
+        <div class="upload-box">
+          <div class="upload-preview" id="sigPreview">no signature</div>
+          <div class="upload-actions">
+            <input type="file" id="sigFile" accept="image/*" />
+            <div class="upload-status" id="sigStatus"></div>
+            <button id="clearSig" type="button">Clear signature</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="full">
+        <label>ट्रांजैक्शन लेजर (Date | Particulars | Cheque No | Dr | Cr)</label>
+        <textarea id="ledgerIn" rows="8"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;align-items:end;grid-column:1/-1;flex-wrap:wrap;">
+        <button id="renderBtn">Render</button>
+        <button id="printBtn" class="alt">Print / PDF</button>
+        <button id="downloadBtn" class="alt">Download HTML</button>
+        <button id="downloadPngBtn" class="alt">Download PNG</button>
+        <button id="copyBtn" class="alt">Copy Ledger</button>
+        <button id="sampleBtn" class="alt">Sample</button>
+        <button id="undoBtn" class="ok" disabled>Undo</button>
+        <button id="resetBtn" class="danger">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="passbook" id="passbook"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   Indian Bank Passbook — v9 (uploads fixed)
+   Key fixes over v8:
+   - Separate upload boxes for photo / stamp / signature,
+     each with its own preview, status, clear button
+   - Upload bound via direct addEventListener on the input
+     (no wrapper indirection), guaranteed to fire
+   - Upload re-fires on same file — input.value cleared AFTER
+     the FileReader completes AND preview is refreshed
+   - Preview element updated via .innerHTML directly
+   - Base64 string assigned to module variable, persisted
+     through render() with no reference loss
+   - readAsDataURL errors surfaced with toast
+   - File size sanity check (10 MB max)
+   ============================================================ */
+
+const BANKS = [
+  { code:"SBI",   en:"State Bank of India",            hi:"भारतीय स्टेट बैंक",           ifsc:"SBIN", tag:"Public Sector Bank", color:"#0b4d8c" },
+  { code:"PNB",   en:"Punjab National Bank",           hi:"पंजाब नेशनल बैंक",           ifsc:"PUNB", tag:"Public Sector Bank", color:"#a01020" },
+  { code:"BOB",   en:"Bank of Baroda",                 hi:"बैंक ऑफ़ बड़ौदा",              ifsc:"BARB", tag:"Public Sector Bank", color:"#d35400" },
+  { code:"BOI",   en:"Bank of India",                  hi:"बैंक ऑफ़ इंडिया",              ifsc:"BKID", tag:"Public Sector Bank", color:"#1a6fc4" },
+  { code:"CBI",   en:"Central Bank of India",          hi:"सेंट्रल बैंक ऑफ़ इंडिया",      ifsc:"CBIN", tag:"Public Sector Bank", color:"#8e1b6e" },
+  { code:"UBI",   en:"Union Bank of India",            hi:"यूनियन बैंक ऑफ़ इंडिया",       ifsc:"UBIN", tag:"Public Sector Bank", color:"#c0392b" },
+  { code:"IOB",   en:"Indian Overseas Bank",           hi:"इंडियन ओवरसीज़ बैंक",         ifsc:"IOBA", tag:"Public Sector Bank", color:"#0b6b2e" },
+  { code:"IB",    en:"Indian Bank",                    hi:"इंडियन बैंक",                 ifsc:"IDIB", tag:"Public Sector Bank", color:"#1f6f8b" },
+  { code:"BOM",   en:"Bank of Maharashtra",            hi:"बैंक ऑफ़ महाराष्ट्र",          ifsc:"MAHB", tag:"Public Sector Bank", color:"#b8860b" },
+  { code:"CANARA",en:"Canara Bank",                    hi:"केनरा बैंक",                  ifsc:"CNRB", tag:"Public Sector Bank", color:"#0e4d92" },
+  { code:"UCO",   en:"UCO Bank",                       hi:"यूसीओ बैंक",                  ifsc:"UCBA", tag:"Public Sector Bank", color:"#7b241c" },
+  { code:"P&S",   en:"Punjab & Sind Bank",             hi:"पंजाब एंड सिंध बैंक",          ifsc:"PSIB", tag:"Public Sector Bank", color:"#4a235a" },
+
+  { code:"HDFC",  en:"HDFC Bank",                      hi:"एचडीएफसी बैंक",               ifsc:"HDFC", tag:"Private Bank", color:"#004c8f" },
+  { code:"ICICI", en:"ICICI Bank",                     hi:"आईसीआईसीआई बैंक",             ifsc:"ICIC", tag:"Private Bank", color:"#b02a30" },
+  { code:"AXIS",  en:"Axis Bank",                      hi:"एक्सिस बैंक",                 ifsc:"UTIB", tag:"Private Bank", color:"#97144d" },
+  { code:"KMB",   en:"Kotak Mahindra Bank",            hi:"कोटक महिंद्रा बैंक",          ifsc:"KKBK", tag:"Private Bank", color:"#c8102e" },
+  { code:"IDBI",  en:"IDBI Bank",                      hi:"आईडीबीआई बैंक",               ifsc:"IBKL", tag:"Private Bank", color:"#1a5276" },
+  { code:"YES",   en:"Yes Bank",                       hi:"यस बैंक",                     ifsc:"YESB", tag:"Private Bank", color:"#c0392b" },
+  { code:"INDUS", en:"IndusInd Bank",                  hi:"इंडसइंड बैंक",                ifsc:"INDB", tag:"Private Bank", color:"#7b1fa2" },
+  { code:"FED",   en:"Federal Bank",                   hi:"फेडरल बैंक",                  ifsc:"FDRL", tag:"Private Bank", color:"#0e4d92" },
+  { code:"RBL",   en:"RBL Bank",                       hi:"आरबीएल बैंक",                 ifsc:"RATN", tag:"Private Bank", color:"#1b5e20" },
+  { code:"IDFC",  en:"IDFC First Bank",                hi:"आईडीएफसी फर्स्ट बैंक",        ifsc:"IDFB", tag:"Private Bank", color:"#8b1a1a" },
+  { code:"BANDHAN",en:"Bandhan Bank",                  hi:"बंधन बैंक",                   ifsc:"BDBL", tag:"Private Bank", color:"#c62828" },
+  { code:"CSB",   en:"CSB Bank",                       hi:"सीएसबी बैंक",                 ifsc:"CSBK", tag:"Private Bank", color:"#6a1b9a" },
+  { code:"DCB",   en:"DCB Bank",                       hi:"डीसीबी बैंक",                 ifsc:"DCBL", tag:"Private Bank", color:"#1565c0" },
+  { code:"KVB",   en:"Karur Vysya Bank",               hi:"करूर वैश्य बैंक",             ifsc:"KVBL", tag:"Private Bank", color:"#0d47a1" },
+  { code:"TMB",   en:"Tamilnad Mercantile Bank",       hi:"तमिलनाडु मर्केंटाइल बैंक",    ifsc:"TMBL", tag:"Private Bank", color:"#ad1457" },
+  { code:"JKB",   en:"Jammu & Kashmir Bank",           hi:"जम्मू एंड कश्मीर बैंक",       ifsc:"JAKA", tag:"Private Bank", color:"#00695c" },
+  { code:"SIB",   en:"South Indian Bank",              hi:"साउथ इंडियन बैंक",            ifsc:"SIBL", tag:"Private Bank", color:"#1a237e" },
+  { code:"CUB",   en:"City Union Bank",                hi:"सिटी यूनियन बैंक",            ifsc:"CIUB", tag:"Private Bank", color:"#00695c" },
+
+  { code:"AU",    en:"AU Small Finance Bank",          hi:"एयू स्मॉल फाइनेंस बैंक",       ifsc:"AUBL", tag:"Small Finance Bank", color:"#1c8b3a" },
+  { code:"EQ",    en:"Equitas Small Finance Bank",     hi:"इक्विटास स्मॉल फाइनेंस बैंक", ifsc:"ESFB", tag:"Small Finance Bank", color:"#00695c" },
+  { code:"UJJ",   en:"Ujjivan Small Finance Bank",     hi:"उज्जीवन स्मॉल फाइनेंस बैंक",  ifsc:"UJVN", tag:"Small Finance Bank", color:"#c2185b" },
+  { code:"JANA",  en:"Jana Small Finance Bank",        hi:"जना स्मॉल फाइनेंस बैंक",       ifsc:"JSFB", tag:"Small Finance Bank", color:"#5e35b1" },
+  { code:"ESAF",  en:"ESAF Small Finance Bank",        hi:"ईएसएएफ स्मॉल फाइनेंस बैंक",   ifsc:"ESMF", tag:"Small Finance Bank", color:"#ef6c00" },
+  { code:"SURY",  en:"Suryoday Small Finance Bank",    hi:"सूर्योदय स्मॉल फाइनेंस बैंक",  ifsc:"SURY", tag:"Small Finance Bank", color:"#f57c00" },
+  { code:"CAP",   en:"Capital Small Finance Bank",     hi:"कैपिटल स्मॉल फाइनेंस बैंक",   ifsc:"CLBL", tag:"Small Finance Bank", color:"#00695c" },
+  { code:"UNITY", en:"Unity Small Finance Bank",       hi:"यूनिटी स्मॉल फाइनेंस बैंक",   ifsc:"USFB", tag:"Small Finance Bank", color:"#2e7d32" },
+  { code:"FIN",   en:"Fincare Small Finance Bank",     hi:"फिनकेयर स्मॉल फाइनेंस बैंक",  ifsc:"FINO", tag:"Small Finance Bank", color:"#c62828" },
+
+  { code:"IPPB",  en:"India Post Payments Bank",       hi:"इंडिया पोस्ट पेमेंट्स बैंक",  ifsc:"IPOS", tag:"Payments Bank", color:"#c62828" },
+  { code:"AIR",   en:"Airtel Payments Bank",           hi:"एयरटेल पेमेंट्स बैंक",        ifsc:"AIRP", tag:"Payments Bank", color:"#d50000" },
+  { code:"FINO",  en:"Fino Payments Bank",             hi:"फिनो पेमेंट्स बैंक",          ifsc:"FINO", tag:"Payments Bank", color:"#00695c" },
+  { code:"NSDL",  en:"NSDL Payments Bank",             hi:"एनएसडीएल पेमेंट्स बैंक",      ifsc:"NSPB", tag:"Payments Bank", color:"#1a237e" }
+];
+
+const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+const STORAGE_KEY = "passbook_v9_state";
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+const SAMPLE_LEDGER = `01/04/2024 | Opening Balance | — | | 
+02/04/2024 | UPI/CR/RAHUL SHARMA/YESB | — | | 15000.00
+03/04/2024 | UPI/DR/SWIGGY/ICICI | — | 345.00 | 
+05/04/2024 | NEFT/CR/ACME PVT LTD | — | | 48000.00
+07/04/2024 | ATM WDL/SAKET BRANCH | — | 2000.00 | 
+10/04/2024 | IMPS/DR/AMAZON PAY | — | 1299.00 | 
+12/04/2024 | POS/DR/BIG BAZAAR | — | 2150.00 | 
+15/04/2024 | INTEREST CREDIT | — | | 112.50
+18/04/2024 | UPI/DR/JIO RECHARGE | — | 239.00 | 
+22/04/2024 | NEFT/DR/HDFC/LOAN EMI | 500123 | 8500.00 | 
+25/04/2024 | UPI/CR/RAHUL SHARMA/YESB | — | | 22000.00
+28/04/2024 | DEBIT CARD ANNUAL FEE | — | 499.00 | 
+30/04/2024 | CLOSING BALANCE | — | | `;
+
+const $ = s => document.querySelector(s);
+
+let photoData = "", stampData = "", sigData = "";
+let ledgerState = [];
+let undoStack = [];
+const UNDO_MAX = 50;
+
+let toastTimer = null;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+function snap(){
+  try{
+    undoStack.push(JSON.stringify(collectState()));
+    if(undoStack.length > UNDO_MAX) undoStack.shift();
+    updateUndoBtn();
+  } catch(e){}
+}
+function updateUndoBtn(){ const b = $("#undoBtn"); if(b) b.disabled = undoStack.length <= 1; }
+function undo(){
+  if(undoStack.length <= 1){ toast("Nothing to undo"); return; }
+  undoStack.pop();
+  const prev = undoStack[undoStack.length-1];
+  try{
+    applyState(JSON.parse(prev)); render(); updateUndoBtn(); toast("Undone");
+  } catch(e){ toast("Undo failed"); }
+}
+
+function collectState(){
+  return {
+    bankIdx: parseInt($("#bankSel").value, 10) || 0,
+    holder: $("#holderIn").value, acc: $("#accIn").value,
+    ifsc: $("#ifscIn").value, micr: $("#micrIn").value,
+    branch: $("#branchIn").value, branchCode: $("#branchCodeIn").value,
+    accType: $("#accTypeIn").value, addr: $("#addrIn").value,
+    mobile: $("#mobileIn").value, nominee: $("#nomineeIn").value,
+    opening: $("#openBalIn").value, period: $("#periodIn").value,
+    cif: $("#cifIn").value, perPage: $("#perPageIn").value,
+    issued: $("#issuedIn").value, ledger: $("#ledgerIn").value,
+    photoData, stampData, sigData
+  };
+}
+function applyState(s){
+  if(!s) return;
+  $("#bankSel").value = s.bankIdx ?? 0;
+  $("#holderIn").value = s.holder ?? "";
+  $("#accIn").value = s.acc ?? "";
+  $("#ifscIn").value = s.ifsc ?? "";
+  $("#micrIn").value = s.micr ?? "";
+  $("#branchIn").value = s.branch ?? "";
+  $("#branchCodeIn").value = s.branchCode ?? "";
+  $("#accTypeIn").value = s.accType ?? "SAVING";
+  $("#addrIn").value = s.addr ?? "";
+  $("#mobileIn").value = s.mobile ?? "";
+  $("#nomineeIn").value = s.nominee ?? "";
+  $("#openBalIn").value = s.opening ?? "0.00";
+  $("#periodIn").value = s.period ?? "";
+  $("#cifIn").value = s.cif ?? "";
+  $("#perPageIn").value = s.perPage ?? "20";
+  $("#issuedIn").value = s.issued ?? "";
+  $("#ledgerIn").value = s.ledger ?? SAMPLE_LEDGER;
+  ledgerState = parseLedger($("#ledgerIn").value || "");
+  photoData = s.photoData ?? "";
+  stampData = s.stampData ?? "";
+  sigData = s.sigData ?? "";
+  refreshPreviews();
+}
+
+function refreshPreviews(){
+  const p = $("#photoPreview");
+  if(p){
+    if(photoData) p.innerHTML = `<img src="${photoData}" alt="photo">`;
+    else p.innerHTML = "no photo";
+  }
+  const st = $("#stampPreview");
+  if(st){
+    if(stampData) st.innerHTML = `<img src="${stampData}" alt="stamp">`;
+    else st.innerHTML = "no stamp";
+  }
+  const sg = $("#sigPreview");
+  if(sg){
+    if(sigData) sg.innerHTML = `<img src="${sigData}" alt="sig">`;
+    else sg.innerHTML = "no signature";
+  }
+  const ps = $("#photoStatus");
+  if(ps) ps.textContent = photoData ? "✓ photo uploaded" : "";
+  const ss = $("#stampStatus");
+  if(ss) ss.textContent = stampData ? "✓ stamp uploaded" : "";
+  const gs = $("#sigStatus");
+  if(gs) gs.textContent = sigData ? "✓ signature uploaded" : "";
+}
+
+let saveTimer = null;
+function autosave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+    } catch(e){
+      try{
+        const s = collectState();
+        s.photoData = ""; s.stampData = ""; s.sigData = "";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      } catch(e2){}
+    }
+  }, 500);
+}
+
+function buildBankOptions(){
+  const sel = $("#bankSel"); sel.innerHTML = "";
+  BANKS.forEach((b,i)=>{
+    const o = document.createElement("option");
+    o.value = i; o.textContent = `${b.code} — ${b.en}`;
+    sel.appendChild(o);
+  });
+}
+
+function fmt(n){
+  if(isNaN(n)) n = 0;
+  const s = Math.abs(n).toFixed(2);
+  const [whole, dec] = s.split(".");
+  let last3 = whole.slice(-3), rest = whole.slice(0, -3);
+  if(rest.length){
+    rest = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+    return (n<0?"-":"") + rest + "," + last3 + "." + dec;
+  }
+  return (n<0?"-":"") + last3 + "." + dec;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c])); }
+
+function parseLedger(text){
+  const out = [];
+  text.split(/\r?\n/).forEach(line=>{
+    if(!line.trim()) return;
+    const parts = line.split("|").map(p=>p.trim());
+    const date = parts[0] || "", particular = parts[1] || "",
+          cheque = parts[2] || "", dr = parts[3] || "", cr = parts[4] || "";
+    if(!date && !particular) return;
+    out.push({ date, particular, cheque, dr, cr });
+  });
+  return out;
+}
+function stringifyLedger(){
+  return ledgerState.map(r=>`${r.date} | ${r.particular} | ${r.cheque} | ${r.dr} | ${r.cr}`).join("\n");
+}
+
+function computeRows(rows, opening){
+  let bal = opening, totDr = 0, totCr = 0;
+  const out = rows.map(r=>{
+    let dr = r.dr ? parseFloat(String(r.dr).replace(/,/g,"")) : 0;
+    let cr = r.cr ? parseFloat(String(r.cr).replace(/,/g,"")) : 0;
+    if(isNaN(dr)) dr = 0; if(isNaN(cr)) cr = 0;
+    bal = bal - dr + cr; totDr += dr; totCr += cr;
+    return { ...r, balance: bal, _dr: dr, _cr: cr };
+  });
+  return { rows: out, lastBal: bal, totDr, totCr };
+}
+
+function renderQR(text){
+  const N = 25;
+  const grid = Array.from({length:N}, ()=>Array(N).fill(0));
+  const finders = [[0,0],[N-7,0],[0,N-7]];
+  finders.forEach(([x0,y0])=>{
+    for(let y=0;y<7;y++) for(let x=0;x<7;x++){
+      const edge = (x===0||x===6||y===0||y===6);
+      const center = (x>=2&&x<=4&&y>=2&&y<=4);
+      grid[y0+y][x0+x] = (edge||center) ? 1 : 0;
+    }
+  });
+  let h = 2166136261;
+  for(let i=0;i<text.length;i++){ h ^= text.charCodeAt(i); h = (h*16777619)>>>0; }
+  function next(){ h = (h*1664525 + 1013904223)>>>0; return h; }
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    const inQuiet = (x<8&&y<8)||(x>=N-8&&y<8)||(x<8&&y>=N-8);
+    const inFinder = (x<7&&y<7)||(x>=N-7&&y<7)||(x<7&&y>=N-7);
+    if(inQuiet||inFinder) continue;
+    grid[y][x] = (next() & 1);
+  }
+  let rects = "";
+  const cell = 100/N;
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    if(grid[y][x]) rects += `<rect x="${(x*cell).toFixed(2)}" y="${(y*cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" fill="#111"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;background:#fefef8;"><rect width="100" height="100" fill="#fefef8"/>${rects}</svg>`;
+}
+
+function rowHTML(r, i){
+  return `<tr data-row="${i}">
+    <td class="sn">${i+1}</td>
+    <td contenteditable="true" data-k="date">${esc(r.date)}</td>
+    <td contenteditable="true" data-k="particular">${esc(r.particular)}</td>
+    <td contenteditable="true" data-k="cheque">${esc(r.cheque)}</td>
+    <td class="num dr" contenteditable="true" data-k="dr">${esc(r.dr)}</td>
+    <td class="num cr" contenteditable="true" data-k="cr">${esc(r.cr)}</td>
+    <td class="num bal">${fmt(r.balance)}</td>
+  </tr>`;
+}
+
+function pageHTML(pageIndex, totalPages, chunk, startIdx, totals, meta){
+  const { bank, holder, acc, branch, branchCode, accType, addr, mobile, nominee, opening, period, micr, cif, ifsc, qrSVG, photoHTML, stampHTML, sigHTML, issued } = meta;
+  const isFirst = pageIndex === 0;
+  const isLast  = pageIndex === totalPages - 1;
+  let rowsHTML = "";
+  chunk.forEach((r, k)=>{ rowsHTML += rowHTML(r, startIdx + k); });
+  const issuedTxt = issued ? new Date(issued).toLocaleDateString("en-GB") : new Date().toLocaleDateString("en-GB");
+
+  const headerHTML = isFirst ? `
+    <div class="bank-header">
+      <div class="bank-logo">${esc(bank.code)}</div>
+      <div class="bank-title">
+        <p class="name-hi">${esc(bank.hi)}</p>
+        <p class="name-en">${esc(bank.en)}</p>
+        <p class="tag">${esc(bank.tag)}</p>
+      </div>
+      <div class="hdr-right">
+        <div class="ifsc-box">
+          <div>IFSC &nbsp; <b>${esc(ifsc)}</b></div>
+          <div>MICR &nbsp; <b>${esc(micr)}</b></div>
+        </div>
+        <div class="qr-box">${qrSVG}</div>
+      </div>
+    </div>
+    <div class="top-row">
+      <div class="photo-box">${photoHTML}</div>
+      <div class="top-meta">
+        <div class="meta">
+          <div class="row"><span class="k">खाताधारक / Holder</span><span class="v">${esc(holder)}</span></div>
+          <div class="row"><span class="k">खाता सं./Account No.</span><span class="v">${esc(acc)}</span></div>
+          <div class="row"><span class="k">शाखा / Branch</span><span class="v">${esc(branch)}</span></div>
+          <div class="row"><span class="k">शाखा कोड / Branch Code</span><span class="v">${esc(branchCode)}</span></div>
+          <div class="row"><span class="k">खाता प्रकार / Type</span><span class="v">${esc(accType)}</span></div>
+          <div class="row"><span class="k">CIF / Customer ID</span><span class="v">${esc(cif)}</span></div>
+          <div class="row"><span class="k">नॉमिनी / Nominee</span><span class="v">${esc(nominee)}</span></div>
+          <div class="row"><span class="k">मोबाइल / Mobile</span><span class="v">${esc(mobile)}</span></div>
+          <div class="row"><span class="k">अवधि / Period</span><span class="v">${esc(period)}</span></div>
+          <div class="row"><span class="k">जारी दिनांक / Issued</span><span class="v">${esc(issuedTxt)}</span></div>
+          <div class="row" style="grid-column:1/-1;"><span class="k">पता / Address</span><span class="v">${esc(addr)}</span></div>
+        </div>
+      </div>
+    </div>
+  ` : `
+    <div class="bank-header" style="padding-bottom:8px;margin-bottom:8px;">
+      <div class="bank-logo" style="width:44px;height:44px;flex:0 0 44px;font-size:10px;">${esc(bank.code)}</div>
+      <div class="bank-title">
+        <p class="name-en" style="font-size:15px;">${esc(bank.en)}</p>
+        <p class="tag">${esc(bank.tag)} · ${esc(acc)} · ${esc(holder)}</p>
+      </div>
+      <div class="hdr-right">
+        <div class="ifsc-box" style="font-size:10px;">Page ${pageIndex+1} / ${totalPages}</div>
+      </div>
+    </div>
+  `;
+
+  const footerHTML = isLast ? `
+    <tfoot>
+      <tr>
+        <td colspan="4">अंतिम शेष / Closing Balance</td>
+        <td class="num">${fmt(totals.totDr)}</td>
+        <td class="num">${fmt(totals.totCr)}</td>
+        <td class="num">₹ ${fmt(totals.lastBal)}</td>
+      </tr>
+    </tfoot>
+  ` : ``;
+
+  const totalsRow = isLast ? `
+    <div class="totals-row">
+      <span class="pill">Entries: <b>${totals.count}</b></span>
+      <span class="pill">Total Debit: <b>₹ ${fmt(totals.totDr)}</b></span>
+      <span class="pill">Total Credit: <b>₹ ${fmt(totals.totCr)}</b></span>
+      <span class="pill">Opening: <b>₹ ${fmt(opening)}</b></span>
+      <span class="pill">Closing: <b>₹ ${fmt(totals.lastBal)}</b></span>
+    </div>
+  ` : ``;
+
+  const bottomStrip = isLast ? `
+    <div class="bottom-strip">
+      <div style="flex:1;min-width:200px;">यह कंप्यूटर जनित विवरण है — हस्ताक्षर की आवश्यकता नहीं।<br><span style="font-size:10px">Computer generated statement — no signature required.</span></div>
+      ${stampHTML}
+      ${sigHTML}
+    </div>
+  ` : ``;
+
+  return `<div class="page" data-page="${pageIndex}">
+    <div class="page-inner">
+      <div class="watermark" style="color:${bank.color}0e;">${esc(bank.code)}</div>
+      ${headerHTML}
+      <div class="ledger-wrap">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th style="width:34px;">#</th>
+              <th style="width:86px;">तिथि / Date</th>
+              <th>विवरण / Particulars</th>
+              <th style="width:92px;">चेक सं./Cheque</th>
+              <th class="num" style="width:104px;">नामे / Dr</th>
+              <th class="num" style="width:104px;">जमा / Cr</th>
+              <th class="num" style="width:112px;">शेष / Balance</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHTML}</tbody>
+          ${footerHTML}
+        </table>
+        ${totalsRow}
+      </div>
+      ${bottomStrip}
+      <div class="footer-note">
+        <span>Generated: ${new Date().toLocaleString("en-GB")} · ${esc(bank.en)}</span>
+        <span>Account: ${esc(acc)} · IFSC: ${esc(ifsc)} · MICR: ${esc(micr)}</span>
+      </div>
+      <div class="page-no">Page ${pageIndex+1} of ${totalPages}</div>
+    </div>
+  </div>`;
+}
+
+function shade(hex, pct){
+  hex = hex.replace("#","");
+  if(hex.length === 3) hex = hex.split("").map(c=>c+c).join("");
+  const num = parseInt(hex, 16);
+  let r = (num >> 16) + Math.round(255 * pct / 100);
+  let g = ((num >> 8) & 0xff) + Math.round(255 * pct / 100);
+  let b = (num & 0xff) + Math.round(255 * pct / 100);
+  r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
+  return "#" + ((1<<24) + (r<<16) + (g<<8) + b).toString(16).slice(1);
+}
+
+function render(){
+  const idx = parseInt($("#bankSel").value,10) || 0;
+  const bank = BANKS[idx];
+  document.documentElement.style.setProperty("--accent", bank.color);
+  document.documentElement.style.setProperty("--accent2", shade(bank.color, -22));
+  document.documentElement.style.setProperty("--accent-lt", shade(bank.color, 42));
+
+  const holder = ($("#holderIn").value || "").trim().toUpperCase();
+  const acc = ($("#accIn").value || "").trim();
+  const branch = ($("#branchIn").value || "").trim().toUpperCase();
+  const branchCode = ($("#branchCodeIn").value || "").trim();
+  const accType = $("#accTypeIn").value;
+  const addr = ($("#addrIn").value || "").trim();
+  const mobile = ($("#mobileIn").value || "").trim();
+  const nominee = ($("#nomineeIn").value || "").trim().toUpperCase();
+  const opening = parseFloat($("#openBalIn").value) || 0;
+  const period = ($("#periodIn").value || "").trim();
+  const micr = ($("#micrIn").value || "").trim();
+  const cif = ($("#cifIn").value || "").trim();
+  const issued = ($("#issuedIn").value || "").trim();
+  const perPage = Math.max(5, Math.min(60, parseInt($("#perPageIn").value,10) || 20));
+  let ifsc = ($("#ifscIn").value || "").trim().toUpperCase();
+  if(!IFSC_RE.test(ifsc)){
+    const tail = acc.slice(-6).toUpperCase().padStart(6,"0").slice(0,6);
+    ifsc = bank.ifsc + "0" + tail;
+  }
+
+  const { rows, lastBal, totDr, totCr } = computeRows(ledgerState, opening);
+  const totalPages = Math.max(1, Math.ceil(rows.length / perPage));
+
+  const photoHTML = photoData ? `<img src="${photoData}" alt="photo">` : `PHOTO<br>UPLOAD`;
+  const stampHTML = stampData
+    ? `<div class="stamp-box has"><img src="${stampData}" alt="stamp"></div>`
+    : `<div class="stamp-box">BANK<br>STAMP</div>`;
+  const sigHTML = sigData
+    ? `<div class="sig"><img class="sig-img" src="${sigData}" alt="sig"><div class="sig-name">Branch Manager</div></div>`
+    : `<div class="sig"><div class="sig-name">Branch Manager Signature</div></div>`;
+
+  const qrPayload = `${bank.code}|${ifsc}|${acc}|${micr}|${holder}`;
+  const qrSVG = renderQR(qrPayload);
+
+  const meta = { bank, holder, acc, branch, branchCode, accType, addr, mobile, nominee, opening, period, micr, cif, ifsc, qrSVG, photoHTML, stampHTML, sigHTML, issued };
+  const totals = { count: rows.length, totDr, totCr, lastBal };
+
+  let pagesHTML = "";
+  for(let p=0; p<totalPages; p++){
+    const chunk = rows.slice(p*perPage, (p+1)*perPage);
+    pagesHTML += pageHTML(p, totalPages, chunk, p*perPage, totals, meta);
+  }
+
+  $("#passbook").innerHTML = `<div class="spine"></div><div class="edge"></div>${pagesHTML}`;
+  attachInlineEditHandlers();
+  refreshPreviews();
+  autosave();
+}
+
+function attachInlineEditHandlers(){
+  document.querySelectorAll("td[contenteditable]").forEach(td=>{
+    td.addEventListener("blur", ()=>{
+      const tr = td.closest("tr");
+      const idx = parseInt(tr.dataset.row, 10);
+      const k = td.dataset.k;
+      if(!isNaN(idx) && ledgerState[idx]){
+        const before = JSON.stringify(ledgerState[idx]);
+        ledgerState[idx][k] = td.textContent.trim();
+        const after = JSON.stringify(ledgerState[idx]);
+        if(before !== after){
+          snap(); $("#ledgerIn").value = stringifyLedger(); render();
+        }
+      }
+    });
+    td.addEventListener("keydown", e=>{
+      if(e.key === "Enter"){ e.preventDefault(); td.blur(); }
+    });
+  });
+}
+
+/* ---- DIRECT upload binding (no wrapper) ---- */
+function attachUpload(inputId, kind){
+  const input = document.getElementById(inputId);
+  if(!input) return;
+  input.addEventListener("change", function(){
+    const file = this.files && this.files[0];
+    if(!file){ return; }
+    if(!file.type || !file.type.startsWith("image/")){
+      toast("Please pick an image file");
+      this.value = "";
+      return;
+    }
+    if(file.size > MAX_UPLOAD_BYTES){
+      toast("File too large (max 10 MB)");
+      this.value = "";
+      return;
+    }
+    const inp = this;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        const dataUrl = ev.target.result;
+        snap();
+        if(kind === "photo") photoData = dataUrl;
+        else if(kind === "stamp") stampData = dataUrl;
+        else if(kind === "sig") sigData = dataUrl;
+        refreshPreviews();
+        render();
+        toast("Image uploaded");
+      } catch(err){
+        toast("Upload failed: " + (err && err.message ? err.message : "unknown"));
+      }
+      inp.value = "";
+    };
+    reader.onerror = function(){
+      toast("Could not read the file");
+      inp.value = "";
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function syncIFSC(){
+  const bank = BANKS[parseInt($("#bankSel").value,10)] || BANKS[0];
+  const acc = ($("#accIn").value || "").trim();
+  const tail = acc.slice(-6).toUpperCase().padStart(6,"0").slice(0,6);
+  $("#ifscIn").value = bank.ifsc + "0" + tail;
+  const city = "110";
+  const a = (bank.ifsc.charCodeAt(0)%9+1).toString();
+  const b = (bank.ifsc.charCodeAt(1)%9+1).toString();
+  const c = (bank.ifsc.charCodeAt(2)%9+1).toString();
+  const branchNum = ((bank.ifsc.charCodeAt(3)%900)+100).toString().padStart(3,"0");
+  $("#micrIn").value = city + a + b + c + branchNum;
+}
+
+function downloadHTML(){
+  const css = document.querySelector("style").textContent;
+  const book = $("#passbook").innerHTML;
+  const html = `<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>Passbook</title><style>${css}</style></head><body><div class="app"><div class="passbook">${book}</div></div></body></html>`;
+  const blob = new Blob([html], { type:"text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `passbook-${($("#accIn").value||"account")}.html`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  toast("HTML downloaded");
+}
+
+async function downloadPNG(){
+  const pages = document.querySelectorAll("#passbook .page");
+  if(!pages.length){ toast("No pages"); return; }
+  const acc = $("#accIn").value || "account";
+  for(let p=0; p<pages.length; p++){
+    await renderPageToPNG(pages[p], `passbook-${acc}-p${p+1}.png`);
+  }
+  toast(`${pages.length} PNG file(s) downloaded`);
+}
+
+function renderPageToPNG(pageEl, filename){
+  return new Promise(resolve=>{
+    const w = pageEl.offsetWidth, h = pageEl.offsetHeight;
+    const css = document.querySelector("style").textContent;
+    const clone = pageEl.cloneNode(true);
+    clone.querySelectorAll("[contenteditable]").forEach(el=>el.removeAttribute("contenteditable"));
+    const xhtml = new XMLSerializer().serializeToString(clone);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+      <foreignObject width="100%" height="100%">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px;background:#f5f0e4;">
+          <style>${css}</style>
+          ${xhtml}
+        </div>
+      </foreignObject></svg>`;
+    const svgBlob = new Blob([svg], { type:"image/svg+xml;charset=utf-8" });
+    const svgUrl = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = ()=>{
+      const canvas = document.createElement("canvas");
+      canvas.width = w*2; canvas.height = h*2;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(2,2); ctx.fillStyle = "#f5f0e4"; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(svgUrl);
+      canvas.toBlob(blob=>{
+        if(!blob){ resolve(); return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(()=>{ URL.revokeObjectURL(url); resolve(); }, 400);
+      }, "image/png");
+    };
+    img.onerror = ()=>{ resolve(); };
+    img.src = svgUrl;
+  });
+}
+
+function copyLedger(){
+  const txt = $("#ledgerIn").value;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast("Copied to clipboard"));
+  } else {
+    $("#ledgerIn").select(); document.execCommand("copy"); toast("Copied");
+  }
+}
+
+function resetAll(){
+  if(!confirm("Reset all fields to defaults?")) return;
+  snap();
+  try{ localStorage.removeItem(STORAGE_KEY); } catch(e){}
+  $("#holderIn").value = "RAHUL SHARMA";
+  $("#accIn").value = "123456789012";
+  $("#branchIn").value = "CONNAUGHT PLACE, NEW DELHI";
+  $("#branchCodeIn").value = "1234";
+  $("#accTypeIn").value = "SAVING";
+  $("#addrIn").value = "B-42, SECTOR 15, NOIDA, UTTAR PRADESH - 201301";
+  $("#mobileIn").value = "9876543210";
+  $("#nomineeIn").value = "SUNITA SHARMA";
+  $("#openBalIn").value = "25000.00";
+  $("#periodIn").value = "01/04/2024 – 30/04/2024";
+  $("#cifIn").value = "CIF-884512903";
+  $("#perPageIn").value = "20";
+  $("#issuedIn").value = "";
+  $("#ledgerIn").value = SAMPLE_LEDGER;
+  ledgerState = parseLedger(SAMPLE_LEDGER);
+  photoData = ""; stampData = ""; sigData = "";
+  const pf = document.getElementById("photoFile"); if(pf) pf.value = "";
+  const sf = document.getElementById("stampFile"); if(sf) sf.value = "";
+  const gf = document.getElementById("sigFile"); if(gf) gf.value = "";
+  refreshPreviews();
+  $("#bankSel").value = 0;
+  syncIFSC(); render(); toast("Reset done");
+}
+
+/* ---- Init ---- */
+buildBankOptions();
+$("#ledgerIn").value = SAMPLE_LEDGER;
+ledgerState = parseLedger(SAMPLE_LEDGER);
+$("#bankSel").value = 0;
+syncIFSC();
+
+try{
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){ applyState(JSON.parse(raw)); toast("Session restored"); }
+} catch(e){}
+
+refreshPreviews();
+snap();
+render();
+updateUndoBtn();
+
+/* ---- Events ---- */
+$("#bankSel").addEventListener("change", ()=>{ snap(); syncIFSC(); render(); });
+$("#accIn").addEventListener("input", ()=>{ syncIFSC(); autosave(); });
+document.querySelectorAll(".controls-body input, .controls-body select, .controls-body textarea").forEach(el=>{
+  el.addEventListener("change", autosave);
+});
+$("#controlsHead").addEventListener("click", ()=>$("#controlsWrap").classList.toggle("collapsed"));
+
+/* uploads — DIRECT, no wrappers */
+attachUpload("photoFile", "photo");
+attachUpload("stampFile", "stamp");
+attachUpload("sigFile", "sig");
+
+/* clear buttons */
+document.getElementById("clearPhoto").addEventListener("click", ()=>{
+  snap(); photoData = "";
+  const f = document.getElementById("photoFile"); if(f) f.value = "";
+  refreshPreviews(); render(); toast("Photo cleared");
+});
+document.getElementById("clearStamp").addEventListener("click", ()=>{
+  snap(); stampData = "";
+  const f = document.getElementById("stampFile"); if(f) f.value = "";
+  refreshPreviews(); render(); toast("Stamp cleared");
+});
+document.getElementById("clearSig").addEventListener("click", ()=>{
+  snap(); sigData = "";
+  const f = document.getElementById("sigFile"); if(f) f.value = "";
+  refreshPreviews(); render(); toast("Signature cleared");
+});
+
+$("#renderBtn").addEventListener("click", ()=>{
+  snap(); ledgerState = parseLedger($("#ledgerIn").value || ""); render(); toast("Rendered");
+});
+$("#printBtn").addEventListener("click", ()=>window.print());
+$("#downloadBtn").addEventListener("click", downloadHTML);
+$("#downloadPngBtn").addEventListener("click", downloadPNG);
+$("#copyBtn").addEventListener("click", copyLedger);
+$("#sampleBtn").addEventListener("click", ()=>{
+  snap(); $("#ledgerIn").value = SAMPLE_LEDGER;
+  ledgerState = parseLedger(SAMPLE_LEDGER); render(); toast("Sample loaded");
+});
+$("#undoBtn").addEventListener("click", undo);
+$("#resetBtn").addEventListener("click", resetAll);
+
+window.addEventListener("beforeunload", ()=>{
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); } catch(e){}
+});
+</script>
+
+</body>
+</html>
